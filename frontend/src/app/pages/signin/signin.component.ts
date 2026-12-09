@@ -20,7 +20,7 @@ export class SigninComponent implements OnInit {
   password = '';
   message = '';
   messageType: 'success' | 'error' | '' = '';
-
+  isLoading: boolean = false;
   constructor(
     private authService: AuthService,
     private router: Router,
@@ -41,15 +41,20 @@ export class SigninComponent implements OnInit {
       return;
     }
 
+    this.isLoading = true;
+    this.message = '';
+
     this.authService
       .login({ email: this.email, password: this.password })
       .subscribe({
         next: () => {
-          this.message = 'Signin Successfull';
+          this.isLoading = false;
+          this.message = 'Signin Successful';
           this.messageType = 'success';
           this.router.navigate(['/']);
         },
         error: (err) => {
+          this.isLoading = false;
           this.message = err.error?.message || 'Invalid Email and Password !!';
           this.messageType = 'error';
         },

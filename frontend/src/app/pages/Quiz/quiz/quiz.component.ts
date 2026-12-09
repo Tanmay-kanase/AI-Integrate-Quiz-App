@@ -257,6 +257,16 @@ export class QuizComponent implements AfterViewInit, OnDestroy, OnInit {
 
   /** Submit quiz to backend */
   submitQuiz() {
+    console.log('COding Assessment : ', this.currentQuiz?.codingAssessment);
+    if (this.currentQuiz?.codingAssessment) {
+      this.router.navigate(['/coding-assessment'], {
+        queryParams: {
+          topicId: this.currentQuiz._id,
+        },
+      });
+
+      return;
+    }
     if (this.hasSubmitted) {
       return;
     }
@@ -304,7 +314,7 @@ export class QuizComponent implements AfterViewInit, OnDestroy, OnInit {
         .subscribe({
           next: (res) => {
             console.log('Quiz submitted', res);
-            this.saveQuizAttempt(topicId, score);
+
             this.showCompletionPage = true;
 
             if (this.currentQuiz?.codingAssessment) {

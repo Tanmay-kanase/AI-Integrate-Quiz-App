@@ -22,5 +22,3 @@ export const appConfig: ApplicationConfig = {
     provideHttpClient(withInterceptors([authInterceptor])),
   ],
 };
-import { MonacoEditorModule } from 'ngx-monaco-editor-v2';
-imports: [FormsModule, MonacoEditorModule.forRoot()];

@@ -25,7 +25,7 @@ export class Signup {
 
   message: string = '';
   messageType: 'success' | 'error' = 'success';
-
+  isLoading: boolean = false;
   constructor(
     private authService: AuthService,
     private router: Router,
@@ -44,28 +44,29 @@ export class Signup {
   }
 
   onSubmit(): void {
+    if (this.isLoading) return;
+
     const payload = {
       name: this.formData.name,
       email: this.formData.email,
       password: this.formData.password,
     };
 
-    this.authService
-      .signup({
-        name: this.formData.name,
-        email: this.formData.email,
-        password: this.formData.password,
-      })
-      .subscribe({
-        next: () => {
-          this.message = '🎉 Sign up successful!';
-          this.messageType = 'success';
-          this.router.navigate(['/']);
-        },
-        error: (err) => {
-          this.message = err.error?.message || '❌ Registration failed.';
-          this.messageType = 'error';
-        },
-      });
+    this.isLoading = true;
+    this.message = '';
+
+    this.authService.signup(payload).subscribe({
+      next: () => {
+        this.isLoading = false;
+        this.message = '🎉 Sign up successful!';
+        this.messageType = 'success';
+        this.router.navigate(['/']);
+      },
+      error: (err) => {
+        this.isLoading = false;
+        this.message = err.error?.message || '❌ Registration failed.';
+        this.messageType = 'error';
+      },
+    });
   }
 }

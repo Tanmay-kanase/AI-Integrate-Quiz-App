@@ -50,7 +50,19 @@
           Access your personalized learning journey.
         </p>
       </div>
-      <form class="mt-8 space-y-6" (ngSubmit)="onSubmit()">
+      <div
+        *ngIf="message"
+        class="mt-2 text-sm font-medium rounded-md px-4 py-3"
+        [ngClass]="{
+          'bg-red-100 text-red-700 border border-red-300':
+            messageType === 'error',
+          'bg-green-100 text-green-700 border border-green-300':
+            messageType === 'success',
+        }"
+      >
+        {{ message }}
+      </div>
+      <form class="mt-4 space-y-6" (ngSubmit)="onSubmit()">
         <div class="rounded-md shadow-sm -space-y-px">
           <div>
             <label for="email-address" class="sr-only">Email address</label>
@@ -83,24 +95,48 @@
         <div>
           <button
             type="submit"
-            class="group relative w-full flex justify-center py-3 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-all duration-300 transform hover:scale-105"
+            [disabled]="isLoading"
+            class="group relative w-full flex justify-center items-center py-3 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-all duration-300 disabled:opacity-70 disabled:cursor-not-allowed disabled:hover:scale-100 transform hover:scale-105"
           >
-            <span class="absolute left-0 inset-y-0 flex items-center pl-3">
-              <svg
-                class="h-5 w-5 text-indigo-500 group-hover:text-indigo-400"
-                xmlns="http://www.w3.org/2000/svg"
-                viewBox="0 0 20 20"
+            <!-- Loading Spinner -->
+            <svg
+              *ngIf="isLoading"
+              class="animate-spin h-5 w-5 mr-2 text-white"
+              xmlns="http://www.w3.org/2000/svg"
+              fill="none"
+              viewBox="0 0 24 24"
+            >
+              <circle
+                class="opacity-25"
+                cx="12"
+                cy="12"
+                r="10"
+                stroke="currentColor"
+                stroke-width="4"
+              ></circle>
+              <path
+                class="opacity-75"
                 fill="currentColor"
-                aria-hidden="true"
-              >
-                <path
-                  fill-rule="evenodd"
-                  d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z"
-                  clip-rule="evenodd"
-                />
-              </svg>
-            </span>
-            Sign In
+                d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
+              ></path>
+            </svg>
+
+            <!-- Lock Icon -->
+            <svg
+              *ngIf="!isLoading"
+              class="h-5 w-5 absolute left-3 text-indigo-200"
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 20 20"
+              fill="currentColor"
+            >
+              <path
+                fill-rule="evenodd"
+                d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z"
+                clip-rule="evenodd"
+              />
+            </svg>
+
+            {{ isLoading ? "Signing In..." : "Sign In" }}
           </button>
         </div>
 
@@ -111,14 +147,13 @@
           </div>
         </div>
 
-        <div>
+        <!-- <div>
           <button
             type="button"
             (click)="signInWithGoogle()"
             class="group relative w-full flex justify-center py-3 px-4 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-all duration-300 transform hover:scale-105"
           >
             <span class="absolute left-0 inset-y-0 flex items-center pl-3">
-              <!-- Google Icon SVG (simplified, you might use an actual SVG from Google's branding guidelines) -->
               <svg
                 class="h-5 w-5"
                 viewBox="0 0 24 24"
@@ -145,7 +180,7 @@
             </span>
             Sign in with Google
           </button>
-        </div>
+        </div> -->
 
         <div class="text-center text-sm text-gray-600 mt-4">
           Don't have an account?
@@ -158,18 +193,6 @@
         </div>
       </form>
       <!-- Error / Success Message -->
-      <div
-        *ngIf="message"
-        class="mb-4 text-sm font-medium rounded-md px-4 py-3"
-        [ngClass]="{
-          'bg-red-100 text-red-700 border border-red-300':
-            messageType === 'error',
-          'bg-green-100 text-green-700 border border-green-300':
-            messageType === 'success',
-        }"
-      >
-        {{ message }}
-      </div>
     </div>
   </div>
 </section>

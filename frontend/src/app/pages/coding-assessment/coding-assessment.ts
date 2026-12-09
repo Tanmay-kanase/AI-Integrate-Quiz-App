@@ -90,17 +90,17 @@ export class CodingAssessment {
   topicId = '';
   private lastViolation = 0;
 
-  private registerViolation(reason: string) {
-    const now = Date.now();
-    if (now - this.lastViolation < 1500) return; // ignore duplicate events
-    this.lastViolation = now;
+  // private registerViolation(reason: string) {
+  //   const now = Date.now();
+  //   if (now - this.lastViolation < 1500) return; // ignore duplicate events
+  //   this.lastViolation = now;
 
-    this.tabSwitchCount++;
-    this.violations.push(`${reason} (${this.tabSwitchCount}/3)`);
+  //   this.tabSwitchCount++;
+  //   this.violations.push(`${reason} (${this.tabSwitchCount}/3)`);
 
-    if (this.tabSwitchCount >= 3) this.autoSubmit();
-    else setTimeout(() => alert(`Warning ${this.tabSwitchCount}/3: ${reason}`));
-  }
+  //   if (this.tabSwitchCount >= 3) this.autoSubmit();
+  //   else setTimeout(() => alert(`Warning ${this.tabSwitchCount}/3: ${reason}`));
+  // }
   leftPanelWidth = 50;
   constructor(
     private router: Router,
@@ -216,11 +216,10 @@ export class CodingAssessment {
     this.startTimer();
   }
   enterFullScreen() {
-    const elem = this.document.documentElement;
-
-    if (elem.requestFullscreen) {
-      elem.requestFullscreen();
-    }
+    // const elem = this.document.documentElement;
+    // if (elem.requestFullscreen) {
+    //   elem.requestFullscreen();
+    // }
   }
   exitFullScreen() {
     if (this.document.fullscreenElement) {
@@ -228,36 +227,34 @@ export class CodingAssessment {
     }
   }
 
-  @HostListener('document:fullscreenchange')
-  onFullscreenChange() {
-    if (
-      !this.document.fullscreenElement &&
-      this.assessmentStarted &&
-      !this.submitted
-    ) {
-      this.tabSwitchCount++;
-
-      if (this.tabSwitchCount >= 3) {
-        this.autoSubmit();
-      } else {
-        alert(`Fullscreen exit detected. Warning ${this.tabSwitchCount}/3`);
-
-        this.enterFullScreen();
-      }
-    }
+  onLanguageChange(lang: Lang) {
+    this.language = lang;
+    this.code = STARTERS[lang];
+    this.editorOptions = { ...this.editorOptions, language: lang };
   }
-  @HostListener('window:blur')
-  onBlur() {
-    if (!this.assessmentStarted || this.submitted) {
-      return;
-    }
 
-    this.tabSwitchCount++;
+  // @HostListener('document:fullscreenchange')
+  // onFullscreenChange() {
+  //   if (
+  //     !this.document.fullscreenElement &&
+  //     this.assessmentStarted &&
+  //     !this.submitted
+  //   ) {
+  //     this.registerViolation('Fullscreen exit');
+  //   }
+  // }
 
-    if (this.tabSwitchCount >= 3) {
-      this.autoSubmit();
-    }
-  }
+  // @HostListener('window:blur')
+  // onBlur() {
+  //   if (!this.assessmentStarted || this.submitted) return;
+  //   this.registerViolation('Window blur');
+  // }
+
+  // @HostListener('document:visibilitychange')
+  // onVisibilityChange() {
+  //   if (!this.assessmentStarted || this.submitted) return;
+  //   if (this.document.hidden) this.registerViolation('Tab switch');
+  // }
   runCode() {
     this.isRunning = true;
 
@@ -308,28 +305,5 @@ export class CodingAssessment {
   @HostListener('document:mouseup')
   onMouseUp() {
     this.isResizing = false;
-  }
-
-  @HostListener('document:visibilitychange')
-  onVisibilityChange() {
-    if (!this.assessmentStarted || this.submitted) {
-      return;
-    }
-
-    if (this.document.hidden) {
-      this.tabSwitchCount++;
-
-      alert(
-        `Warning ${this.tabSwitchCount}/3: Tab switch detected. After 3 violations your assessment will be submitted automatically.`,
-      );
-
-      this.violations.push(`Tab switch ${this.tabSwitchCount}`);
-
-      if (this.tabSwitchCount >= 3) {
-        alert('Maximum violations reached. Assessment is being submitted.');
-
-        this.autoSubmit();
-      }
-    }
   }
 }
