@@ -3,7 +3,7 @@ import { authenticate } from "../middlewares/auth.middleware";
 import * as attemptController from "../controllers/quizAttemp.controller";
 const quizAttempRoute = Router();
 
-quizAttempRoute.use(authenticate);
+// quizAttempRoute.use(authenticate);
 
 quizAttempRoute.post("/", attemptController.createQuizAttempt);
 

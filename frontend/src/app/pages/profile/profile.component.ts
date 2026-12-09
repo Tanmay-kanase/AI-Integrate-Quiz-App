@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { RouterLink } from '@angular/router';
 import { StorageService } from '../../services/storage';
+import { CertificateService } from '../../services/certificate.service';
 
 interface Participant {
   attemptId: string;
@@ -78,7 +79,8 @@ export class ProfileComponent implements OnInit {
   // Change these two to match your backend and how you save the logged-in user.
   private readonly API_URL = 'http://localhost:3000/api/users/profile';
   private readonly USER_ID_KEY = 'userId';
-
+  private certificateService = inject(CertificateService);
+  downloadingId = signal<string | null>(null);
   loading = signal(true);
   error = signal<string | null>(null);
   profile = signal<ProfileData | null>(null);
@@ -150,6 +152,28 @@ export class ProfileComponent implements OnInit {
 
   setTab(tab: 'attended' | 'created'): void {
     this.activeTab.set(tab);
+  }
+
+  async downloadCertificate(quiz: AttendedQuiz): Promise<void> {
+    const profile = this.profile();
+    if (!profile || this.downloadingId()) return;
+
+    const key = quiz.attemptId ?? quiz.quizTopicId;
+    this.downloadingId.set(key);
+
+    try {
+      await this.certificateService.download({
+        userName: profile.user.name,
+        quizTitle: quiz.quizTitle,
+        percentage: quiz.percentage,
+        issuedAt: quiz.attemptedAt,
+        certificateId: quiz.attemptId,
+      });
+    } catch (err) {
+      console.error('Failed to generate certificate:', err);
+    } finally {
+      this.downloadingId.set(null);
+    }
   }
 
   toggleQuiz(quizTopicId: string): void {

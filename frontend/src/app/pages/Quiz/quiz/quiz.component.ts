@@ -15,6 +15,7 @@ import { HttpClient, HttpClientModule } from '@angular/common/http';
 import { QuizCompletionComponent } from '../QuizSuccess/quiz-completion.component';
 import { Router } from '@angular/router';
 import { StorageService } from '../../../services/storage';
+import { log } from 'console';
 @Component({
   selector: 'app-quiz',
   standalone: true,
@@ -65,46 +66,46 @@ export class QuizComponent implements AfterViewInit, OnDestroy, OnInit {
     });
   }
 
-  saveQuizAttempt(topicId: string, score: number): void {
-    const answers = this.questions.map((q, idx) => {
-      const selected = this.selectedAnswers[idx];
+  // saveQuizAttempt(topicId: string, score: number): void {
+  //   const answers = this.questions.map((q, idx) => {
+  //     const selected = this.selectedAnswers[idx];
 
-      // Convert selected option string into index (0, 1, 2, 3)
-      const selectedOption = selected ? q.options.indexOf(selected) : -1;
+  //     // Convert selected option string into index (0, 1, 2, 3)
+  //     const selectedOption = selected ? q.options.indexOf(selected) : -1;
 
-      const correctIndex = q.correctAnswer;
+  //     const correctIndex = q.correctAnswer;
 
-      return {
-        question: q._id,
-        selectedOption,
-        isCorrect: selectedOption === correctIndex,
-      };
-    });
+  //     return {
+  //       question: q._id,
+  //       selectedOption,
+  //       isCorrect: selectedOption === correctIndex,
+  //     };
+  //   });
 
-    const payload = {
-      userId: this.user?._id || this.user?.id,
-      quizTopic: topicId,
-      score: score,
-      totalQuestions: this.questions.length,
-      answers: answers,
-      timeTaken: Math.floor((Date.now() - this.quizStartTime) / 1000),
-    };
+  //   const payload = {
+  //     userId: this.user?._id || this.user?.id,
+  //     quizTopic: topicId,
+  //     score: score,
+  //     totalQuestions: this.questions.length,
+  //     answers: answers,
+  //     timeTaken: Math.floor((Date.now() - this.quizStartTime) / 1000),
+  //   };
 
-    this.http
-      .post('http://localhost:3000/api/quizAttempt', payload, {
-        headers: {
-          Authorization: `Bearer ${this.token}`,
-        },
-      })
-      .subscribe({
-        next: (res) => {
-          console.log('Quiz attempt saved:', res);
-        },
-        error: (err) => {
-          console.error('Failed to save quiz attempt:', err);
-        },
-      });
-  }
+  //   this.http
+  //     .post('http://localhost:3000/api/quizAttempt', payload, {
+  //       headers: {
+  //         Authorization: `Bearer ${this.token}`,
+  //       },
+  //     })
+  //     .subscribe({
+  //       next: (res) => {
+  //         console.log('Quiz attempt saved:', res);
+  //       },
+  //       error: (err) => {
+  //         console.error('Failed to save quiz attempt:', err);
+  //       },
+  //     });
+  // }
 
   fetchQuiz(topicId: string) {
     this.http
@@ -213,25 +214,36 @@ export class QuizComponent implements AfterViewInit, OnDestroy, OnInit {
     this.enterFullScreen();
   }
   handleViolation(message: string) {
-    // ignore everything while the warning modal is open or the quiz is over
-    if (!this.isQuizActive() || this.showWarningModal) return;
+    if (!this.isQuizActive() || this.hasSubmitted) {
+      return;
+    }
 
+    // Prevent duplicate events
     const now = Date.now();
-    if (now - this.lastViolationTime < 1500) return;
+
+    if (now - this.lastViolationTime < 1500) {
+      return;
+    }
+
     this.lastViolationTime = now;
 
     this.warningCount++;
 
-    if (this.warningCount >= this.maxWarnings) {
-      this.submitQuiz(); // sets hasSubmitted, so later events are ignored
-      setTimeout(() =>
-        alert('Quiz was automatically submitted due to repeated violations.'),
+    if (this.warningCount < this.maxWarnings) {
+      alert(
+        `SECURITY WARNING ${this.warningCount}/${this.maxWarnings}\n\n` +
+          `${message}\n\n` +
+          `Warnings remaining: ${this.maxWarnings - this.warningCount}`,
       );
-      return;
-    }
+      this.enterFullScreen();
+    } else {
+      alert(
+        `FINAL WARNING ${this.warningCount}/${this.maxWarnings}\n\n` +
+          `${message}\n\nQuiz automatically submitting.`,
+      );
 
-    this.warningMessage = message;
-    this.showWarningModal = true;
+      this.submitQuiz();
+    }
   }
   /** Timer countdown */
   startTimer() {
@@ -280,6 +292,44 @@ export class QuizComponent implements AfterViewInit, OnDestroy, OnInit {
   }
   hasSubmitted = false;
 
+  saveQuizAttempt(topicId: string, score: number): void {
+    const userId = this.user?._id || this.user?.id;
+    console.log('User is founded : ', userId);
+    console.log('Save Quiz is callled');
+    if (!userId) {
+      console.warn('No userId found, quiz attempt not saved');
+      return;
+    }
+
+    const answers = this.questions.map((q, idx) => {
+      const selected = this.selectedAnswers[idx];
+      const selectedOption = selected ? q.options.indexOf(selected) : -1;
+
+      return {
+        question: q._id,
+        selectedOption,
+        isCorrect: selectedOption === q.correctAnswer,
+      };
+    });
+
+    const payload = {
+      userId,
+      quizTopic: topicId,
+      score,
+      totalQuestions: this.questions.length,
+      answers,
+      timeTaken: Math.floor((Date.now() - this.quizStartTime) / 1000),
+    };
+
+    this.http
+      .post('http://localhost:3000/api/quizAttempt', payload, {
+        headers: { Authorization: `Bearer ${this.token}` },
+      })
+      .subscribe({
+        next: (res) => console.log('Quiz attempt saved:', res),
+        error: (err) => console.error('Failed to save quiz attempt:', err),
+      });
+  }
   /** Submit quiz to backend */
   submitQuiz() {
     console.log('COding Assessment : ', this.currentQuiz?.codingAssessment);
@@ -327,6 +377,7 @@ export class QuizComponent implements AfterViewInit, OnDestroy, OnInit {
     };
     this.route.queryParams.subscribe((params) => {
       const topicId = params['topicId'];
+      this.saveQuizAttempt(topicId, score);
       const payload = {
         quizId: this.currentQuiz?._id,
         answers: this.selectedAnswers,
