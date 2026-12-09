@@ -1,70 +1,92 @@
 import { Routes } from '@angular/router';
-import { NavbarComponent } from './shared/navbar/navbar.component';
-import { FooterComponent } from './shared/footer/footer.component';
+
 import { AboutComponent } from './pages/about/about.component';
 import { HomeComponent } from './pages/home/home.component';
+import { Dashboard } from './pages/dashboard/dashboard';
 import { Signup } from './pages/signup/signup';
-import { Layout } from './shared/layout/layout';
-import { QuizComponent } from './pages/Quiz/quiz/quiz.component';
 import { SigninComponent } from './pages/signin/signin.component';
-import { AppLoading } from './shared/app-loading/app-loading';
+import { Layout } from './shared/layout/layout';
 import { ProfileComponent } from './pages/profile/profile.component';
 import { CreateQuizComponent } from './pages/Quiz/createQuiz/createQuiz';
-import { AddQuestionsComponent } from './pages/Quiz/questions/add-questions';
+import { QuizComponent } from './pages/Quiz/quiz/quiz.component';
+import { AppLoading } from './shared/app-loading/app-loading';
+
 import { authGuard } from './guards/auth-guard';
+import { redirectGuard } from './guards/redirect-guard';
 
 export const routes: Routes = [
-  { path: '', component: HomeComponent },
-  {
-    path: 'coding-assessment',
-    loadComponent: () =>
-      import('./pages/coding-assessment/coding-assessment').then(
-        (m) => m.CodingAssessment,
-      ),
-  },
   {
     path: '',
-    component: Layout, // Wrapper with Navbar + Footer
+    component: Layout,
     children: [
-      { path: 'home', component: HomeComponent },
-      { path: 'about', component: AboutComponent },
+      // Public landing page
       {
-        path: 'signup',
-        component: Signup,
+        path: '',
+        component: HomeComponent,
+        canActivate: [redirectGuard],
       },
-      {
-        path: 'profile',
 
-        component: ProfileComponent,
+      // Protected dashboard
+      {
+        path: 'dashboard',
+        component: Dashboard,
+        canActivate: [authGuard],
+      },
+
+      {
+        path: 'about',
+        component: AboutComponent,
       },
       {
         path: 'signin',
         component: SigninComponent,
+        canActivate: [redirectGuard],
       },
       {
+        path: 'signup',
+        component: Signup,
+        canActivate: [redirectGuard],
+      },
+      {
+        path: 'profile',
+        component: ProfileComponent,
         canActivate: [authGuard],
+      },
+
+      {
         path: 'create-quiz',
         component: CreateQuizComponent,
+        canActivate: [authGuard],
       },
       {
-        canActivate: [authGuard],
         path: 'add-questions',
         loadComponent: () =>
           import('./pages/Quiz/questions/add-questions').then(
             (m) => m.AddQuestionsComponent,
           ),
+        canActivate: [authGuard],
+      },
+      {
+        path: 'loading',
+        component: AppLoading,
+      },
+      {
+        path: 'coding-assessment',
+        loadComponent: () =>
+          import('./pages/coding-assessment/coding-assessment').then(
+            (m) => m.CodingAssessment,
+          ),
       },
     ],
   },
-
-  { path: 'about', canActivate: [authGuard], component: AboutComponent },
-  { path: 'navbar', component: NavbarComponent },
-  { path: 'signup', component: Signup },
-  { path: 'quiz', canActivate: [authGuard], component: QuizComponent },
-  { path: 'loading', component: AppLoading },
   {
-    path: 'add-questions',
+    path: 'quiz',
+    component: QuizComponent,
     canActivate: [authGuard],
-    component: AddQuestionsComponent,
+  },
+
+  {
+    path: '**',
+    redirectTo: '',
   },
 ];

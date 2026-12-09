@@ -48,6 +48,8 @@
     <!-- Call-to-Action (CTA) Button -->
     <div class="flex justify-center">
       <button
+        (click)="createQuiz()"
+        routerLink="/signin"
         class="px-10 py-4 text-lg font-bold text-white rounded-xl shadow-2xl transition duration-300 ease-in-out transform hover:scale-[1.03] active:scale-[0.98] bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-400 hover:to-blue-400 focus:outline-none focus:ring-4 focus:ring-blue-500/50"
       >
         Create Your First Quiz

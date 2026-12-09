@@ -18,7 +18,7 @@ export class QuizCompletionComponent implements OnInit {
   @Input() totalQuestions: number = 0;
   @Input() quizTime: string = 'N/A';
   @Input() timeTaken: string = 'N/A';
-
+  isDownloadingCertificate = false;
   constructor(private router: Router) {}
 
   ngOnInit(): void {}
@@ -33,6 +33,9 @@ export class QuizCompletionComponent implements OnInit {
     this.router.navigate(['/']);
   }
   async downloadCertificate() {
+    if (this.isDownloadingCertificate) return;
+
+    this.isDownloadingCertificate = true;
     // --- 1. Generate Unique Certificate Data ---
     const userNameInitials = this.userName
       .split(' ')
@@ -80,7 +83,7 @@ export class QuizCompletionComponent implements OnInit {
       <div id="certificate" style="width: 1100px; height: 750px; background-color: #f8f9fa; display: flex; font-family: 'Lato', sans-serif; color: #333; border: 1px solid #dee2e6;">
         <div style="width: 250px; background-color: #0D2A4C; display: flex; flex-direction: column; justify-content: flex-start; align-items: center; padding: 50px 0;">
           <img src="logo.png" alt="Logo" style="width: 150px;">
-          <h3 style="color: #ffffff; text-align: center; margin-top: 10px; font-size: 16px;">Samartha College of Engineering and Management</h3>
+          <h3 style="color: #ffffff; text-align: center; margin-top: 10px; font-size: 16px;">AI Integrated Quiz App</h3>
         </div>
         <div style="flex-grow: 1; padding: 60px; position: relative; display: flex; flex-direction: column;">
           <img src="seal.svg" alt="Seal" style="position: absolute; top: 20px; right: 20px; width: 100px; opacity: 0.8;">
@@ -141,7 +144,15 @@ export class QuizCompletionComponent implements OnInit {
     } catch (error) {
       console.error('Error generating the certificate PDF:', error);
     } finally {
-      document.head.removeChild(fontLink);
+      this.isDownloadingCertificate = false;
+
+      const fontLink = document.querySelector(
+        `link[href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&family=Playfair+Display:wght@700&display=swap"]`,
+      );
+
+      if (fontLink) {
+        fontLink.remove();
+      }
     }
   }
 }

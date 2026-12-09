@@ -9,14 +9,7 @@ import { StorageService } from '../../services/storage';
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [
-    CommonModule,
-    NavbarComponent,
-    QuizzesComponent,
-    HeroComponent,
-    FooterComponent,
-    Landpage,
-  ],
+  imports: [CommonModule, NavbarComponent, FooterComponent, Landpage],
   templateUrl: './home.component.html',
   styleUrls: ['./home.component.scss'],
 })

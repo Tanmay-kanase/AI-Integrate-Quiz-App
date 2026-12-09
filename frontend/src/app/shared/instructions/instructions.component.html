@@ -274,29 +274,38 @@
         </div>
       </div> -->
     </div>
+    <!-- Instructions Acceptance Checkbox -->
+    <div class="mt-6 mb-4 flex items-start justify-center">
+      <label
+        class="flex items-start gap-3 cursor-pointer max-w-2xl bg-indigo-50 border border-indigo-200 rounded-xl p-4"
+      >
+        <input
+          type="checkbox"
+          [(ngModel)]="hasAcceptedInstructions"
+          class="mt-1 w-5 h-5 accent-indigo-600 cursor-pointer"
+        />
 
+        <span class="text-sm text-gray-700 leading-relaxed">
+          I have read and understood all the quiz instructions. I agree to
+          follow the rules and allow the quiz to enter
+          <strong class="text-indigo-700">Full Screen Mode</strong>
+          during the assessment.
+        </span>
+      </label>
+    </div>
     <!-- Start Button -->
     <div class="mt-5 text-center">
       <button
         (click)="onStartQuiz()"
-        class="px-8 py-3 bg-gradient-to-r from-purple-600 to-indigo-700 text-white font-extrabold rounded-full shadow-lg hover:from-purple-700 hover:to-indigo-800 transition-all duration-300 ease-in-out transform hover:scale-105 focus:outline-none focus:ring-4 focus:ring-purple-300 dark:focus:ring-purple-800 text-base sm:text-lg"
+        [disabled]="!hasAcceptedInstructions"
+        [ngClass]="
+          hasAcceptedInstructions
+            ? 'hover:from-purple-700 hover:to-indigo-800 hover:scale-105 cursor-pointer'
+            : 'opacity-50 cursor-not-allowed'
+        "
+        class="px-8 py-3 bg-gradient-to-r from-purple-600 to-indigo-700 text-white font-extrabold rounded-full shadow-lg transition-all duration-300 focus:outline-none focus:ring-4 focus:ring-purple-300 text-base sm:text-lg"
       >
         I'm Ready! Start Quiz
-        <svg
-          class="inline-block ml-2 w-5 h-5 animate-pulse"
-          fill="none"
-          stroke="currentColor"
-          viewBox="0 0 24 24"
-          xmlns="http://www.w3.org/2000/svg"
-          stroke-width="2"
-        >
-          <path
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            d="M13 10V3L4 14h7v7l9-11h-7z"
-            class="text-white"
-          ></path>
-        </svg>
       </button>
     </div>
   </div>

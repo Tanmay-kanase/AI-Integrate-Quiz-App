@@ -8,5 +8,5 @@ import { RouterOutlet } from '@angular/router';
   styleUrls: ['./app.css'],
 })
 export class App {
-  protected title = 'Price-Pulse';
+  protected title = 'AI Quiz';
 }

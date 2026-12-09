@@ -34,6 +34,9 @@ export class QuizComponent implements AfterViewInit, OnDestroy, OnInit {
   private storageService = inject(StorageService);
   selectedAnswers: { [index: number]: string } = {};
   currentIndex = 0;
+  private lastViolationTime = 0;
+  warningCount = 0;
+  maxWarnings = 3;
   token = this.storageService.getToken();
   isSubmitting = false;
   constructor(
@@ -42,8 +45,11 @@ export class QuizComponent implements AfterViewInit, OnDestroy, OnInit {
     private router: Router,
     @Inject(DOCUMENT) private document: Document,
   ) {}
+
   timeLeft = 0;
   timerInterval: any;
+  showWarningModal = false;
+  warningMessage = '';
   showInstructions: boolean = true;
   showCompletionPage: boolean = false;
   quizResult: any; // Store the result from the API call here
@@ -187,26 +193,45 @@ export class QuizComponent implements AfterViewInit, OnDestroy, OnInit {
   /** Triggers when user presses ESC to exit full screen */
   @HostListener('document:fullscreenchange')
   onFullScreenChange() {
-    if (this.isSubmitting) {
-      return;
-    }
+    if (this.isSubmitting || this.hasSubmitted) return;
 
     if (!this.document.fullscreenElement && this.isQuizActive()) {
       this.handleViolation('Exiting full screen is not allowed.');
     }
+    // removed: this.enterFullScreen();  <-- it can't work without a user click
   }
 
   isQuizActive(): boolean {
-    return !this.showInstructions && !this.showCompletionPage;
+    return (
+      !this.showInstructions && !this.showCompletionPage && !this.hasSubmitted
+    );
   }
 
+  resumeQuiz() {
+    this.showWarningModal = false;
+    this.lastViolationTime = Date.now(); // ignore blur events caused by this click
+    this.enterFullScreen();
+  }
   handleViolation(message: string) {
-    // You can customize this to give them 1 warning before submitting,
-    // but strict mode auto-submits immediately.
-    alert(
-      `SECURITY WARNING: ${message}\n\nYour quiz is being automatically submitted.`,
-    );
-    this.submitQuiz();
+    // ignore everything while the warning modal is open or the quiz is over
+    if (!this.isQuizActive() || this.showWarningModal) return;
+
+    const now = Date.now();
+    if (now - this.lastViolationTime < 1500) return;
+    this.lastViolationTime = now;
+
+    this.warningCount++;
+
+    if (this.warningCount >= this.maxWarnings) {
+      this.submitQuiz(); // sets hasSubmitted, so later events are ignored
+      setTimeout(() =>
+        alert('Quiz was automatically submitted due to repeated violations.'),
+      );
+      return;
+    }
+
+    this.warningMessage = message;
+    this.showWarningModal = true;
   }
   /** Timer countdown */
   startTimer() {

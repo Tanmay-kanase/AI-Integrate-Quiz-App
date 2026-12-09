@@ -45,7 +45,10 @@ export class SigninComponent implements OnInit {
     this.message = '';
 
     this.authService
-      .login({ email: this.email, password: this.password })
+      .login({
+        email: this.email,
+        password: this.password,
+      })
       .subscribe({
         next: () => {
           this.isLoading = false;
