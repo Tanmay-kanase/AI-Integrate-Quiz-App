@@ -53,7 +53,7 @@ app.use(
 );
 
 const PORT = process.env.PORT || 3000;
-const MONGO_URI = process.env.MONGO_URI || "mongodb://localhost:27017/quizapp";
+const MONGO_URI = process.env.MONGO || "mongodb://localhost:27017/quizapp";
 mongoose.connect(MONGO_URI).then(() => {
   console.log("MongoDB connected");
   app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
