@@ -11,6 +11,7 @@ import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { StorageService } from '../../services/storage';
 import { MonacoEditorModule } from 'ngx-monaco-editor-v2';
+import { environment } from '../../environment/environment';
 type Lang = 'c' | 'cpp' | 'java' | 'python' | 'perl' | 'javascript';
 
 const STARTERS: Record<Lang, string> = {
@@ -170,7 +171,7 @@ export class CodingAssessment {
   }
   loadAssessment() {
     this.http
-      .get<any>(`http://localhost:3000/api/coding/quiz-topic/${this.topicId}`, {
+      .get<any>(`${environment.apiUrl}/api/coding/quiz-topic/${this.topicId}`, {
         headers: {
           Authorization: `Bearer ${this.token}`,
         },

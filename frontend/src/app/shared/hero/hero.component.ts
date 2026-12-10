@@ -12,6 +12,7 @@ import {
   PdfTextExtractorService,
 } from '../../services/test-extracter.service';
 import { log } from 'console';
+import { environment } from '../../environment/environment';
 
 // Mirrors what GET /api/quiz-limits returns. The numbers come from the server's
 // .env, so nothing is hard-coded here.
@@ -37,7 +38,7 @@ type QuizSource = 'topic' | 'pdf';
   styleUrls: ['./hero.component.css'],
 })
 export class HeroComponent implements OnDestroy {
-  private readonly apiBase = 'http://localhost:3000/api'; // move to environment.ts later
+  private readonly apiBase = `${environment.apiUrl}/api`; // move to environment.ts later
   private storageService = inject(StorageService);
   private pdfExtractor = inject(PdfTextExtractorService);
   private spinnerTimer?: ReturnType<typeof setTimeout>;

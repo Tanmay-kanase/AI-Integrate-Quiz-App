@@ -4,6 +4,7 @@ import { HttpClient } from '@angular/common/http';
 import { RouterLink } from '@angular/router';
 import { StorageService } from '../../services/storage';
 import { CertificateService } from '../../services/certificate.service';
+import { environment } from '../../environment/environment';
 
 interface Participant {
   attemptId: string;
@@ -77,7 +78,7 @@ export class ProfileComponent implements OnInit {
   user: any;
   private storageService = inject(StorageService);
   // Change these two to match your backend and how you save the logged-in user.
-  private readonly API_URL = 'http://localhost:3000/api/users/profile';
+  private readonly API_URL = `${environment.apiUrl}/api/users/profile`;
   private readonly USER_ID_KEY = 'userId';
   private certificateService = inject(CertificateService);
   downloadingId = signal<string | null>(null);

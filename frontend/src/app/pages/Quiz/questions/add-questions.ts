@@ -16,6 +16,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { forkJoin, Observable } from 'rxjs'; // For handling multiple HTTP requests
 import { CommonModule } from '@angular/common';
 import { StorageService } from '../../../services/storage';
+import { environment } from '../../../environment/environment';
 
 @Component({
   selector: 'app-add-questions',
@@ -207,7 +208,7 @@ export class AddQuestionsComponent implements OnInit {
         delete questionToSend.explanation;
       }
       httpRequests.push(
-        this.http.post('http://localhost:3000/api/questions/', questionToSend, {
+        this.http.post(`${environment.apiUrl}/api/questions/`, questionToSend, {
           headers: {
             Authorization: `Bearer ${token}`,
           },

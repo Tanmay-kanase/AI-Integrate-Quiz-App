@@ -11,6 +11,7 @@ import { Router, RouterModule } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { jwtDecode } from 'jwt-decode';
 import { StorageService } from '../../../services/storage';
+import { environment } from '../../../environment/environment';
 @Component({
   selector: 'app-create-quiz',
   templateUrl: './createQuiz.html',
@@ -99,7 +100,7 @@ export class CreateQuizComponent implements OnInit {
         };
 
         this.http
-          .post('http://localhost:3000/api/topics', payload, {
+          .post(`${environment.apiUrl}/api/topics`, payload, {
             headers: {
               Authorization: `Bearer ${token}`,
             },

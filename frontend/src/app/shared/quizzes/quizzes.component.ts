@@ -5,6 +5,7 @@ import { HttpClient } from '@angular/common/http';
 import { catchError } from 'rxjs/operators';
 import { of } from 'rxjs';
 import { StorageService } from '../../services/storage';
+import { environment } from '../../environment/environment';
 
 // Interface for a single quiz, simplified for frontend display
 export interface Quiz {
@@ -34,7 +35,7 @@ export class QuizzesComponent implements OnInit {
   loading = true;
   error: string | null = null;
   private storageService = inject(StorageService);
-  private apiUrl = 'http://localhost:3000/api/topics'; // adjust if proxied
+  private apiUrl = `${environment.apiUrl}/api/topics`; // adjust if proxied
   page = 1;
   limit = 8;
   hasMore = true;

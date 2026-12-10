@@ -16,6 +16,7 @@ import { QuizCompletionComponent } from '../QuizSuccess/quiz-completion.componen
 import { Router } from '@angular/router';
 import { StorageService } from '../../../services/storage';
 import { log } from 'console';
+import { environment } from '../../../environment/environment';
 @Component({
   selector: 'app-quiz',
   standalone: true,
@@ -109,7 +110,7 @@ export class QuizComponent implements AfterViewInit, OnDestroy, OnInit {
 
   fetchQuiz(topicId: string) {
     this.http
-      .get<any>(`http://localhost:3000/api/topics/${topicId}`, {
+      .get<any>(`${environment.apiUrl}/api/topics/${topicId}`, {
         headers: {
           Authorization: `Bearer ${this.token}`,
         },
@@ -132,7 +133,7 @@ export class QuizComponent implements AfterViewInit, OnDestroy, OnInit {
   /** Fetch all questions for this topic */
   fetchQuestions(topicId: string) {
     this.http
-      .get<any[]>(`http://localhost:3000/api/questions/topic/${topicId}`, {
+      .get<any[]>(`${environment.apiUrl}/api/questions/topic/${topicId}`, {
         headers: { Authorization: `Bearer ${this.token}` },
       })
       .subscribe({
@@ -191,7 +192,6 @@ export class QuizComponent implements AfterViewInit, OnDestroy, OnInit {
     }
   }
 
-  /** Triggers when user presses ESC to exit full screen */
   @HostListener('document:fullscreenchange')
   onFullScreenChange() {
     if (this.isSubmitting || this.hasSubmitted) return;
@@ -208,42 +208,33 @@ export class QuizComponent implements AfterViewInit, OnDestroy, OnInit {
     );
   }
 
-  resumeQuiz() {
-    this.showWarningModal = false;
-    this.lastViolationTime = Date.now(); // ignore blur events caused by this click
-    this.enterFullScreen();
-  }
   handleViolation(message: string) {
-    if (!this.isQuizActive() || this.hasSubmitted) {
-      return;
-    }
+    // ignore everything while the warning modal is open or the quiz is over
+    if (!this.isQuizActive() || this.showWarningModal) return;
 
-    // Prevent duplicate events
     const now = Date.now();
-
-    if (now - this.lastViolationTime < 1500) {
-      return;
-    }
-
+    if (now - this.lastViolationTime < 1500) return;
     this.lastViolationTime = now;
 
     this.warningCount++;
 
-    if (this.warningCount < this.maxWarnings) {
-      alert(
-        `SECURITY WARNING ${this.warningCount}/${this.maxWarnings}\n\n` +
-          `${message}\n\n` +
-          `Warnings remaining: ${this.maxWarnings - this.warningCount}`,
+    if (this.warningCount >= this.maxWarnings) {
+      this.submitQuiz(); // sets hasSubmitted, so later events are ignored
+      setTimeout(() =>
+        alert('Quiz was automatically submitted due to repeated violations.'),
       );
-      this.enterFullScreen();
-    } else {
-      alert(
-        `FINAL WARNING ${this.warningCount}/${this.maxWarnings}\n\n` +
-          `${message}\n\nQuiz automatically submitting.`,
-      );
-
-      this.submitQuiz();
+      return;
     }
+
+    this.warningMessage = message;
+    this.showWarningModal = true;
+  }
+
+  /** Called from the button click, which is a valid user gesture */
+  resumeQuiz() {
+    this.showWarningModal = false;
+    this.lastViolationTime = Date.now(); // ignore blur events caused by this click
+    this.enterFullScreen();
   }
   /** Timer countdown */
   startTimer() {
@@ -322,7 +313,7 @@ export class QuizComponent implements AfterViewInit, OnDestroy, OnInit {
     };
 
     this.http
-      .post('http://localhost:3000/api/quizAttempt', payload, {
+      .post(`${environment.apiUrl}/api/quizAttempt`, payload, {
         headers: { Authorization: `Bearer ${this.token}` },
       })
       .subscribe({
@@ -384,7 +375,7 @@ export class QuizComponent implements AfterViewInit, OnDestroy, OnInit {
       };
 
       this.http
-        .post(`http://localhost:3000/api/topics/${topicId}/submit`, payload, {
+        .post(`${environment.apiUrl}/api/topics/${topicId}/submit`, payload, {
           headers: { Authorization: `Bearer ${this.token}` },
         })
         .subscribe({
